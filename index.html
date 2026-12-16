@@ -259,6 +259,12 @@ h2{font-size:30px;line-height:1.1;margin:4px 0 6px;font-weight:700;text-align:ce
 @keyframes pop{40%{transform:scale(1.15)}}
 .next{width:100%;min-height:84px;border-radius:999px;background:var(--ok);color:#fff;font-size:30px;font-weight:700;box-shadow:0 6px 0 #127a49;animation:pop .5s}
 .next:active{transform:translateY(4px);box-shadow:0 2px 0 #127a49}
+.self{width:100%;display:grid;gap:12px}
+.vbtn{min-height:84px;border-radius:999px;background:var(--pink);color:#fff;font-size:26px;font-weight:700;box-shadow:0 6px 0 #c93a68}
+.self2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.yes,.no{min-height:80px;border-radius:26px;font-size:21px;font-weight:700;padding:6px}
+.yes{background:var(--ok);color:#fff;box-shadow:0 5px 0 #127a49}.no{background:var(--soft);box-shadow:0 5px 0 var(--sh)}
+.adultok.pulse{animation:pop .6s 2;background:#e3f8ec}
 .ghint{margin:-4px 0 14px}.ghint .e{font-size:clamp(84px,13vh,120px);line-height:1.1;animation:pop .5s}.ghint .t{display:block;font-size:clamp(34px,10vw,52px);font-weight:700;animation:pop .5s}
 .gpic.none{display:none}
 .mic{width:clamp(96px,13vh,120px);height:clamp(96px,13vh,120px);border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;margin:0 auto;box-shadow:0 6px 0 #c93a68}
@@ -268,7 +274,7 @@ h2{font-size:30px;line-height:1.1;margin:4px 0 6px;font-weight:700;text-align:ce
 @keyframes pulse{0%{box-shadow:0 0 0 0 #ff5d8f99}70%{box-shadow:0 0 0 22px #ff5d8f00}100%{box-shadow:0 0 0 0 #ff5d8f00}}
 .heard{min-height:50px;margin:12px auto 0;max-width:420px;color:var(--mut);font-size:17px}
 .heard b{color:var(--ink)}
-.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.tools{display:flex;justify-content:center;gap:8px;margin-top:14px}.tools button{flex:0 1 33%}
 .tools button{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:18px;background:var(--soft);padding:8px 2px;font-size:13px;font-weight:600;min-height:64px}
 .tools button i{font-style:normal;font-size:24px}
 .adultok{display:block;width:100%;margin-top:12px;padding:10px 12px;border-radius:16px;border:2px dashed var(--ok);color:var(--ok);font-size:15px;min-height:48px}
@@ -289,13 +295,17 @@ h2{font-size:30px;line-height:1.1;margin:4px 0 6px;font-weight:700;text-align:ce
     <div class="ghint hide" id="gHint"></div>
     <button class="mic" id="micBtn" aria-label="Parler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="next hide" id="bNext">Suivant ➜</button>
+    <div class="self hide" id="selfZone">
+      <button class="vbtn" id="bCheck">🔊 Écouter la réponse</button>
+      <div class="self2 hide" id="self2"><button class="yes" id="bYes">😀 J'avais trouvé !</button><button class="no" id="bNo">🔁 Pas encore</button></div>
+    </div>
     <div class="heard" id="heard"></div>
     <div class="tools">
       <button id="bListen"><i>🔊</i>Écouter</button>
       <button id="bHint"><i>💡</i>L'image</button>
       <button id="bSkip"><i>⏭️</i>Passer</button>
     </div>
-    <button class="adultok" id="bOk">✅ Le micro n'a pas compris ? <b>L'adulte valide ici</b></button>
+    <button class="adultok" id="bOk">✅ Le micro n'a pas compris ? <b>Je l'ai bien lu</b></button>
   </div>
   <div class="gcard res hide" id="res"></div>
   <button class="btn hide" id="bEnd" style="margin:14px auto 0">🏁 J'ai fini</button>
@@ -307,51 +317,51 @@ h2{font-size:30px;line-height:1.1;margin:4px 0 6px;font-weight:700;text-align:ce
 /* [son, clé phonétique, à prononcer, mots "mot[son]:image|..."] */
 const FAM=[
  {n:"Les voyelles qui chantent",c:"#f0643a",s:[
-  ["ou","U","ou","l[ou]p:🐺|p[ou]le:🐔|hib[ou]:🦉|s[ou]ris:🐭|l[ou]pe:🔍|d[ou]d[ou]|s[ou]pe:🍲|r[ou]e|r[ou]te|c[ou]|bij[ou]|j[ou]e|t[ou]r|f[ou]r|b[ou]le|t[ou]pie|c[ou]de|j[ou]r|m[ou]le"],
-  ["oi","WA","oie","r[oi]:👑|p[oi]re:🍐|v[oi]ture:🚗|tr[oi]s:3️⃣|d[oi]gt:☝️|t[oi]t|n[oi]x|s[oi]r|n[oi]r|b[oi]re|m[oi]|b[oi]s|p[oi]l|t[oi]le|v[oi]x|s[oi]f|j[oi]e|trott[oi]r|b[oî]te"],
-  ["au","O","eau","dinos[au]re:🦕|g[au]fre:🧇|j[au]ne|[au]to|p[au]se|t[au]pe|h[au]t|f[au]te|[au]ssi|[au]tre|s[au]f|p[au]me|s[au]t"],
-  ["eau","O","eau","bat[eau]:⛵|gât[eau]:🎂|cad[eau]:🎁|s[eau]:🪣|[eau]:💧|mart[eau]:🔨|drap[eau]:🚩|tabl[eau]:🖼️|rid[eau]|v[eau]|p[eau]|rât[eau]|bur[eau]|b[eau]|rad[eau]|mus[eau]|pot[eau]"],
-  ["eu","9","eux","f[eu]:🔥|d[eu]x:2️⃣|h[eu]r[eu]x|bl[eu]|j[eu]|pn[eu]|j[eu]di|p[eu]|nev[eu]|mili[eu]|cr[eu]x|adi[eu]"],
-  ["œu","9","eux","c[œu]r:❤️|[œu]f:🥚|b[œu]f|n[œu]d:🎀|s[œu]r|v[œu]|[œu]vre"]]},
+  ["ou","U","ou","l[ou]p:🐺|p[ou]le:🐔|hib[ou]:🦉|s[ou]ris:🐭|l[ou]pe:🔍|d[ou]d[ou]|s[ou]pe:🍲|r[ou]e|r[ou]te|c[ou]|bij[ou]|j[ou]e|t[ou]r|f[ou]r|b[ou]le|t[ou]pie|c[ou]de|j[ou]r|m[ou]le|n[ou]s|v[ou]s|t[ou]t|s[ou]s|b[ou]t|f[ou]|c[ou]p|r[ou]x|t[ou]x|d[ou]x|p[ou]f|f[ou]le|l[ou]ve|s[ou]pir|t[ou]rte|l[ou]rd|s[ou]rd|c[ou]rt|g[ou]rde|bis[ou]|fil[ou]|mat[ou]|cl[ou]|tr[ou]|n[ou]n[ou]|t[ou]t[ou]|c[ou]c[ou]|[ou]til|[ou]rs:🐻|p[ou]lpe:🐙|d[ou]ze|l[ou]p-gar[ou]|m[ou]sse|p[ou]sse|r[ou]sse|b[ou]cle|s[ou]ple"],
+  ["oi","WA","oie","r[oi]:👑|p[oi]re:🍐|v[oi]ture:🚗|tr[oi]s:3️⃣|d[oi]gt:☝️|t[oi]t|n[oi]x|s[oi]r|n[oi]r|b[oi]re|m[oi]|b[oi]s|p[oi]l|t[oi]le|v[oi]x|s[oi]f|j[oi]e|trott[oi]r|b[oî]te|t[oi]|s[oi]|f[oi]|l[oi]|m[oi]s|p[oi]s|p[oi]ds|fr[oi]d|dr[oi]t|v[oi]r|av[oi]r|sav[oi]r|mir[oi]r:🪞|tir[oi]r|arros[oi]r|bav[oi]r|ras[oi]r|dev[oi]r|gl[oi]re|hist[oi]re|vict[oi]re|f[oi]re|n[oi]re|[oi]e|pr[oi]e|s[oi]e|v[oi]là"],
+  ["au","O","eau","dinos[au]re:🦕|g[au]fre:🧇|j[au]ne|[au]to|p[au]se|t[au]pe|h[au]t|f[au]te|[au]ssi|[au]tre|s[au]f|p[au]me|s[au]t|f[au]x|[au]be|p[au]vre|f[au]ve|c[au]se|s[au]na|[au]ra|L[au]ra|m[au]dit|[au]ssitôt"],
+  ["eau","O","eau","bat[eau]:⛵|gât[eau]:🎂|cad[eau]:🎁|s[eau]:🪣|[eau]:💧|mart[eau]:🔨|drap[eau]:🚩|tabl[eau]:🖼️|rid[eau]|v[eau]|p[eau]|rât[eau]|bur[eau]|b[eau]|rad[eau]|mus[eau]|pot[eau]|carr[eau]|ros[eau]|ruiss[eau]|fus[eau]|niv[eau]|plat[eau]|jum[eau]|corb[eau]"],
+  ["eu","9","eux","f[eu]:🔥|d[eu]x:2️⃣|h[eu]r[eu]x|bl[eu]|j[eu]|pn[eu]|j[eu]di|p[eu]|nev[eu]|mili[eu]|cr[eu]x|adi[eu]|mi[eu]x|vi[eu]x|li[eu]|pi[eu]|[eu]ro|f[eu]tre|n[eu]f:9️⃣|b[eu]rre:🧈|fl[eu]r:🌸|p[eu]r|l[eu]r|m[eu]ble|s[eu]l|j[eu]ne|doct[eu]r|mot[eu]r|fact[eu]r|act[eu]r|vol[eu]r|tract[eu]r:🚜|h[eu]re"],
+  ["œu","9","eux","c[œu]r:❤️|[œu]f:🥚|b[œu]f|n[œu]d:🎀|s[œu]r|v[œu]|[œu]vre|m[œu]rs"]]},
  {n:"Les sons qui passent par le nez",c:"#3f78e8",s:[
-  ["on","§","on","b[on]b[on]:🍬|li[on]:🦁|ball[on]:🎈|cray[on]:✏️|drag[on]:🐉|viol[on]:🎻|sav[on]:🧼|mel[on]|cart[on]|p[on]t|biber[on]:🍼|r[on]d|l[on]g|b[on]|sal[on]|tal[on]|bât[on]|floc[on]"],
-  ["om","§","on","b[om]be:💣|col[om]be|c[om]pas|n[om]bre|[om]bre|tr[om]pe|c[om]bat|n[om]bril|t[om]be|s[om]bre|c[om]pte"],
-  ["an","@","an","p[an]da:🐼|g[an]t:🧤|volc[an]:🌋|tobogg[an]:🛝|pl[an]te:🪴|mam[an]|b[an]c|bl[an]c|s[an]dale|rub[an]|gr[an]d|t[an]te|d[an]se|s[an]g|gl[an]d|f[an]fare|r[an]g"],
-  ["en","@","an","d[en]t:🦷|serp[en]t:🐍|t[en]te:⛺|v[en]t|p[en]dule|m[en]the|d[en]tiste|v[en]tre|l[en]t|p[en]te|v[en]dre|pr[en]dre|t[en]dre|m[en]tir"],
-  ["am","@","an","j[am]be:🦵|v[am]pire:🧛|l[am]pe|tr[am]poline|c[am]p|r[am]pe|cr[am]pe|[am]ple"],
-  ["em","@","an","t[em]ps|m[em]bre|t[em]pe|r[em]plir|ex[em]ple|t[em]ple"],
-  ["in","5","hein","lap[in]:🐰|sap[in]:🎄|pat[in]:⛸️|v[in]|jard[in]|mat[in]|lut[in]|mal[in]|magas[in]|f[in]|p[in]|câl[in]|mar[in]|dess[in]|bass[in]"],
-  ["ain","5","hein","m[ain]:✋|p[ain]:🍞|tr[ain]:🚆|b[ain]:🛁|n[ain]|gr[ain]|dem[ain]|cop[ain]|vil[ain]|terr[ain]|parr[ain]|hum[ain]"],
-  ["ein","5","hein","p[ein]ture:🎨|p[ein]dre|pl[ein]|fr[ein]|t[ein]ture|t[ein]t|att[ein]dre"],
-  ["un","5","un","[un]:1️⃣|l[un]di|br[un]|comm[un]"],
-  ["oin","W5","","p[oin]g:✊|c[oin]|l[oin]|f[oin]|p[oin]t|s[oin]|p[oin]tu|m[oin]s|j[oin]t|rej[oin]dre"],
-  ["ien","J5","","b[ien]:👍|r[ien]|l[ien]|gard[ien]|v[ien]s|t[ien]s|m[ien]|Jul[ien]|Fab[ien]|v[ien]t|t[ien]t"]]},
+  ["on","§","on","b[on]b[on]:🍬|li[on]:🦁|ball[on]:🎈|cray[on]:✏️|drag[on]:🐉|viol[on]:🎻|sav[on]:🧼|mel[on]|cart[on]|p[on]t|biber[on]:🍼|r[on]d|l[on]g|b[on]|sal[on]|tal[on]|bât[on]|floc[on]|m[on]|t[on]|n[on]|fr[on]t|bl[on]d|f[on]d|m[on]de|r[on]de|[on]de|[on]cle|[on]gle|c[on]te|m[on]tre:⌚|wag[on]|jup[on]|pris[on]|horiz[on]|p[on]t[on]|cot[on]|friss[on]|buiss[on]|gaz[on]|marr[on]|pist[on]|bid[on]|ray[on]|tr[on]c|avi[on]:✈️|scorpi[on]|pi[on]|espi[on]"],
+  ["om","§","on","b[om]be:💣|col[om]be|c[om]pas|n[om]bre|[om]bre|tr[om]pe|c[om]bat|n[om]bril|t[om]be|s[om]bre|c[om]pte|n[om]|pl[om]b|p[om]pe|[om]brelle|r[om]pre|l[om]bric"],
+  ["an","@","an","p[an]da:🐼|g[an]t:🧤|volc[an]:🌋|tobogg[an]:🛝|pl[an]te:🪴|mam[an]|b[an]c|bl[an]c|s[an]dale|rub[an]|gr[an]d|t[an]te|d[an]se|s[an]g|gl[an]d|f[an]fare|r[an]g|[an]|fl[an]c|fr[an]c|pl[an]|d[an]s|s[an]s|t[an]t|p[an]se|cadr[an]|safr[an]|turb[an]|b[an]dit|sc[an]dale|sult[an]|caft[an]|[an]tilope|v[an]tard"],
+  ["en","@","an","d[en]t:🦷|serp[en]t:🐍|t[en]te:⛺|v[en]t|p[en]dule|m[en]the|d[en]tiste|v[en]tre|l[en]t|p[en]te|v[en]dre|pr[en]dre|t[en]dre|m[en]tir|[en]tre|[en]cre|[en]vie|[en]dive|[en]clos|r[en]dre|f[en]dre|p[en]dre|att[en]dre|appr[en]dre|tr[en]te|abs[en]t|tal[en]t|v[en]dredi|t[en]dresse|p[en]d[en]tif"],
+  ["am","@","an","j[am]be:🦵|v[am]pire:🧛|l[am]pe|tr[am]poline|c[am]p|r[am]pe|cr[am]pe|[am]ple|[am]bre|g[am]bade|l[am]bda"],
+  ["em","@","an","t[em]ps|m[em]bre|t[em]pe|r[em]plir|ex[em]ple|t[em]ple|[em]pire|[em]barras|nov[em]bre|sept[em]bre|r[em]part|t[em]po"],
+  ["in","5","hein","lap[in]:🐰|sap[in]:🎄|pat[in]:⛸️|v[in]|jard[in]|mat[in]|lut[in]|mal[in]|magas[in]|f[in]|p[in]|câl[in]|mar[in]|dess[in]|bass[in]|grat[in]|cr[in]|[in]secte|[in]dex|[in]trus|jasm[in]|sat[in]|but[in]|fest[in]|rav[in]|div[in]|marcass[in]|assass[in]|grad[in]|balad[in]|mocass[in]"],
+  ["ain","5","hein","m[ain]:✋|p[ain]:🍞|tr[ain]:🚆|b[ain]:🛁|n[ain]|gr[ain]|dem[ain]|cop[ain]|vil[ain]|terr[ain]|parr[ain]|hum[ain]|s[ain]|v[ain]|g[ain]|lev[ain]|refr[ain]|Al[ain]|afric[ain]|maroc[ain]|mexic[ain]|cr[ain]te|pl[ain]te|s[ain]te|pl[ain]dre|fus[ain]|for[ain]|urb[ain]"],
+  ["ein","5","hein","p[ein]ture:🎨|p[ein]dre|pl[ein]|fr[ein]|t[ein]ture|t[ein]t|att[ein]dre|r[ein]|f[ein]dre|rep[ein]dre|p[ein]tre|t[ein]te"],
+  ["un","5","un","[un]:1️⃣|l[un]di|br[un]|comm[un]|trib[un]|opport[un]"],
+  ["oin","W5","","p[oin]g:✊|c[oin]|l[oin]|f[oin]|p[oin]t|s[oin]|p[oin]tu|m[oin]s|j[oin]t|rej[oin]dre|bes[oin]|[oin]dre|p[oin]dre|p[oin]ture|adj[oin]t|rej[oin]t|c[oin]g|gr[oin]|rec[oin]"],
+  ["ien","J5","","b[ien]:👍|r[ien]|l[ien]|gard[ien]|v[ien]s|t[ien]s|m[ien]|Jul[ien]|Fab[ien]|v[ien]t|t[ien]t|ital[ien]|Adr[ien]|Bast[ien]|Viv[ien]|obt[ien]t|rev[ien]t|dev[ien]t"]]},
  {n:"Le son é et ses copains",c:"#14a35f",s:[
-  ["é","E","é","b[é]b[é]:👶|v[é]lo:🚲|caf[é]:☕|[é]cole:🏫|f[é]e:🧚|[é]p[é]e:🗡️|t[é]l[é]:📺|fus[é]e:🚀|[é]t[é]|d[é]:🎲|cl[é]:🔑|th[é]:🍵|z[é]ro:0️⃣|id[é]e|[é]pi|pr[é]|mus[é]e"],
-  ["er","E","é","pani[er]:🧺|cahi[er]:📓|papi[er]|palmi[er]:🌴|escali[er]|tabli[er]|colli[er]|dîn[er]|sabli[er]:⏳|ateli[er]|pili[er]|levi[er]"],
-  ["ez","E","é","n[ez]:👃|ri[ez]|ass[ez]|lis[ez]|parl[ez]|dorm[ez]|tap[ez]|all[ez]|tir[ez]|lav[ez]|buv[ez]"],
-  ["et","E","é","robin[et]:🚰|tick[et]:🎫|carn[et]|siffl[et]|vol[et]|fil[et]|nav[et]|cabin[et]|fur[et]|val[et]|mur[et]|gor[et]"],
-  ["ai","E","aie","l[ai]t:🥛|fr[ai]se:🍓|bal[ai]:🧹|l[ai]ne:🧶|[ai]le:🪽|pal[ai]s|cr[ai]e|gr[ai]ne|vr[ai]|p[ai]x|m[ai]|[ai]r|m[ai]re|pl[ai]re"],
-  ["ei","E","aie","bal[ei]ne:🐋|r[ei]ne:👸|s[ei]ze|tr[ei]ze|pl[ei]ne|v[ei]ne|p[ei]ne"],
-  ["è","E","aie","z[è]bre:🦓|r[è]gle:📏|m[è]re|p[è]re|fr[è]re|li[è]vre|cr[è]me|f[è]ve|l[è]vre|fi[è]vre|rivi[è]re|lumi[è]re|barri[è]re|s[è]ve"],
-  ["ê","E","aie","f[ê]te:🎉|fen[ê]tre:🪟|cr[ê]pe:🥞|t[ê]te|for[ê]t|r[ê]ve|b[ê]te|ar[ê]te|m[ê]me|pr[ê]t|h[ê]tre|fr[ê]le"]]},
+  ["é","E","é","b[é]b[é]:👶|v[é]lo:🚲|caf[é]:☕|[é]cole:🏫|f[é]e:🧚|[é]p[é]e:🗡️|t[é]l[é]:📺|fus[é]e:🚀|[é]t[é]|d[é]:🎲|cl[é]:🔑|th[é]:🍵|z[é]ro:0️⃣|id[é]e|[é]pi|pr[é]|mus[é]e|[é]crire|m[é]t[é]o|v[é]rit[é]|côt[é]|pât[é]|pur[é]e|fum[é]e|arm[é]e|ros[é]e|mar[é]e|all[é]e|p[é]tale|p[é]dale|m[é]tal|m[é]m[é]|p[é]p[é]|carr[é]|z[é]bu|d[é]cor|d[é]fi|d[é]jà|[é]tape|[é]cume|[é]lu|[é]pave|[é]rable|[é]tude"],
+  ["er","E","é","pani[er]:🧺|cahi[er]:📓|papi[er]|palmi[er]:🌴|escali[er]|tabli[er]|colli[er]|dîn[er]|sabli[er]:⏳|ateli[er]|pili[er]|levi[er]|pli[er]|cri[er]|tri[er]|dossi[er]|rosi[er]|olivi[er]|lav[er]|all[er]|parl[er]|sucri[er]|clavi[er]|gravi[er]|poti[er]|pâtissi[er]|lev[er]|fum[er]|tir[er]|fil[er]|pil[er]|cal[er]|vol[er]|coll[er]|siffl[er]"],
+  ["ez","E","é","n[ez]:👃|ri[ez]|ass[ez]|lis[ez]|parl[ez]|dorm[ez]|tap[ez]|all[ez]|tir[ez]|lav[ez]|buv[ez]|r[ez]|sort[ez]|part[ez]|cri[ez]|pli[ez]|tri[ez]|vol[ez]|coll[ez]|lev[ez]|fum[ez]|ras[ez]|arriv[ez]|av[ez]|sav[ez]|viv[ez]|suiv[ez]"],
+  ["et","E","é","robin[et]:🚰|tick[et]:🎫|carn[et]|siffl[et]|vol[et]|fil[et]|nav[et]|cabin[et]|fur[et]|val[et]|mur[et]|gor[et]|livr[et]|ball[et]|moll[et]|coffr[et]|sorb[et]|buff[et]|corn[et]|jarr[et]|suj[et]|obj[et]|proj[et]|traj[et]|secr[et]|regr[et]|cad[et]|bid[et]|bass[et]|tir[et]"],
+  ["ai","E","aie","l[ai]t:🥛|fr[ai]se:🍓|bal[ai]:🧹|l[ai]ne:🧶|[ai]le:🪽|pal[ai]s|cr[ai]e|gr[ai]ne|vr[ai]|p[ai]x|m[ai]|[ai]r|m[ai]re|pl[ai]re|r[ai]e|b[ai]e|h[ai]e|[ai]de|[ai]gle:🦅|[ai]gre|f[ai]re|t[ai]re|p[ai]re|gl[ai]se|br[ai]se|fal[ai]se|cl[ai]r|m[ai]s|fr[ai]s|mar[ai]s|rel[ai]s|portr[ai]t|extr[ai]t|parf[ai]t|f[ai]t|tr[ai]t|g[ai]|ess[ai]|m[ai]rie|pl[ai]sir"],
+  ["ei","E","aie","bal[ei]ne:🐋|r[ei]ne:👸|s[ei]ze|tr[ei]ze|pl[ei]ne|v[ei]ne|p[ei]ne|hal[ei]ne|s[ei]gle|s[ei]ne"],
+  ["è","E","aie","z[è]bre:🦓|r[è]gle:📏|m[è]re|p[è]re|fr[è]re|li[è]vre|cr[è]me|f[è]ve|l[è]vre|fi[è]vre|rivi[è]re|lumi[è]re|barri[è]re|s[è]ve|th[è]me|probl[è]me|syst[è]me|po[è]me|tr[è]fle:🍀|bi[è]re|mati[è]re|pri[è]re|carri[è]re|mis[è]re|col[è]re|vip[è]re|z[è]le|fid[è]le|mod[è]le|gr[è]ve|br[è]ve"],
+  ["ê","E","aie","f[ê]te:🎉|fen[ê]tre:🪟|cr[ê]pe:🥞|t[ê]te|for[ê]t|r[ê]ve|b[ê]te|ar[ê]te|m[ê]me|pr[ê]t|h[ê]tre|fr[ê]le|[ê]tre|cr[ê]te|tr[ê]ve|b[ê]tise|pr[ê]tre|extr[ê]me|bapt[ê]me|car[ê]me|v[ê]tir|p[ê]le-m[ê]le|fr[ê]ne|t[ê]te-à-t[ê]te"]]},
  {n:"Deux lettres, un seul son",c:"#8a4fe0",s:[
-  ["ch","S","","[ch]at:🐱|[ch]eval:🐴|va[ch]e:🐄|[ch]ocolat:🍫|clo[ch]e:🔔|ni[ch]e|ru[ch]e|[ch]emise|bû[ch]e|ri[ch]e|po[ch]e|ta[ch]e|ca[ch]e|[ch]ips|ha[ch]e:🪓"],
-  ["gn","N","","cy[gn]e:🦢|li[gn]e|si[gn]e|vi[gn]e|ga[gn]e|di[gn]e|si[gn]al|pa[gn]e"],
-  ["ph","f","","[ph]oto:📷|[ph]are|[ph]rase|al[ph]abet|sa[ph]ir|So[ph]ie|[Ph]ilippe"],
-  ["qu","k","","[qu]atre:4️⃣|musi[qu]e:🎵|mas[qu]e:🎭|bri[qu]e|bar[qu]e|cas[qu]e|pi[qu]e|[qu]iz|pla[qu]e|co[qu]e|pi[qu]e-ni[qu]e|ris[qu]e|[qu]i"],
-  ["gu","g","","[gu]itare:🎸|ba[gu]e:💍|va[gu]e:🌊|fi[gu]e|di[gu]e|fati[gu]e|[gu]ide|or[gu]e|li[gu]e|da[gu]e"]]},
+  ["ch","S","","[ch]at:🐱|[ch]eval:🐴|va[ch]e:🐄|[ch]ocolat:🍫|clo[ch]e:🔔|ni[ch]e|ru[ch]e|[ch]emise|bû[ch]e|ri[ch]e|po[ch]e|ta[ch]e|ca[ch]e|[ch]ips|ha[ch]e:🪓|[ch]ut|[ch]ic|[ch]acal|[ch]iffre|[ch]imie|[ch]ef|[ch]u[ch]ote|[ch]ute|[ch]arade|[ch]ariot|[ch]oc|[ch]orale|[ch]arme|[ch]apitre|ca[ch]e-ca[ch]e|lâ[ch]e|tâ[ch]e|cra[ch]e|arra[ch]e|mo[ch]e|ro[ch]e|bro[ch]e|co[ch]e|bi[ch]e|pista[ch]e|[ch]ipie"],
+  ["gn","N","","cy[gn]e:🦢|li[gn]e|si[gn]e|vi[gn]e|ga[gn]e|di[gn]e|si[gn]al|pa[gn]e|ba[gn]e|co[gn]e|ro[gn]e|gro[gn]e|si[gn]ature|Espa[gn]e|ca[gn]otte|lasa[gn]e|i[gn]are|co[gn]ac|li[gn]ite|ba[gn]ole"],
+  ["ph","f","","[ph]oto:📷|[ph]are|[ph]rase|al[ph]abet|sa[ph]ir|So[ph]ie|[Ph]ilippe|[ph]ase|ty[ph]us|gra[ph]ie|orthogra[ph]e|paragra[ph]e|[ph]otogra[ph]e|Ra[ph]aël|apostro[ph]e|catastro[ph]e|[ph]os[ph]ore"],
+  ["qu","k","","[qu]atre:4️⃣|musi[qu]e:🎵|mas[qu]e:🎭|bri[qu]e|bar[qu]e|cas[qu]e|pi[qu]e|[qu]iz|pla[qu]e|co[qu]e|pi[qu]e-ni[qu]e|ris[qu]e|[qu]i|[qu]el|[qu]elle|[qu]atorze|[qu]art|[qu]itte|[qu]e|kios[qu]e|dis[qu]e|brus[qu]e|la[qu]e|fla[qu]e|atta[qu]e|cla[qu]e|matra[qu]e|bara[qu]e|ti[qu]e|cri[qu]e|prati[qu]e|plasti[qu]e|Afri[qu]e|criti[qu]e|co[qu]elicot|li[qu]ide"],
+  ["gu","g","","[gu]itare:🎸|ba[gu]e:💍|va[gu]e:🌊|fi[gu]e|di[gu]e|fati[gu]e|[gu]ide|or[gu]e|li[gu]e|da[gu]e|[gu]i|[gu]ise|bla[gu]e|vo[gu]e|[gu]ipure|catalo[gu]e|dialo[gu]e|piro[gu]e"]]},
  {n:"Les sons qui mouillent",c:"#e2458f",s:[
-  ["ille","J","","f[ille]:👧|gor[ille]:🦍|fam[ille]:👨‍👩‍👧|myrt[ille]:🫐|van[ille]|b[ille]|gr[ille]|past[ille]|pup[ille]|torp[ille]"],
-  ["ail","aJ","","[ail]:🧄|p[aille]|r[ail]|trav[ail]|t[aille]|bat[aille]|m[aille]|cor[ail]|port[ail]|mur[aille]"],
-  ["eil","EJ","","sol[eil]:☀️|ab[eille]:🐝|or[eille]:👂|ort[eil]|merv[eille]|par[eil]|verm[eil]|v[eille]|tr[eille]|gros[eille]|corb[eille]"],
-  ["ouille","UJ","","gren[ouille]:🐸|n[ouille]|f[ouille]|r[ouille]|patr[ouille]|grib[ouille]|br[ouille]|tr[ouille]|baf[ouille]"],
+  ["ille","J","","f[ille]:👧|gor[ille]:🦍|fam[ille]:👨‍👩‍👧|myrt[ille]:🫐|van[ille]|b[ille]|gr[ille]|past[ille]|pup[ille]|torp[ille]|vr[ille]|escadr[ille]|pap[ille]|tr[ille]|bab[ille]|br[ille]"],
+  ["ail","aJ","","[ail]:🧄|p[aille]|r[ail]|trav[ail]|t[aille]|bat[aille]|m[aille]|cor[ail]|port[ail]|mur[aille]|vitr[ail]|vol[aille]|f[aille]|c[aille]|br[aille]|mitr[aille]|gris[aille]|marm[aille]|pag[aille]|lim[aille]|roc[aille]|b[ail]"],
+  ["eil","EJ","","sol[eil]:☀️|ab[eille]:🐝|or[eille]:👂|ort[eil]|merv[eille]|par[eil]|verm[eil]|v[eille]|tr[eille]|gros[eille]|corb[eille]|appar[eil]|corn[eille]|os[eille]|vi[eille]|par[eille]"],
+  ["ouille","UJ","","gren[ouille]:🐸|n[ouille]|f[ouille]|r[ouille]|patr[ouille]|grib[ouille]|br[ouille]|tr[ouille]|baf[ouille]|h[ouille]|ratat[ouille]|garg[ouille]|bred[ouille]|frip[ouille]|caf[ouille]"],
   ["euil","9J","","f[euille]:🍃|portef[euille]|s[euil]|tr[euil]|d[euil]"]]},
  {n:"Les lettres qui changent de son",c:"#e88a0c",s:[
-  ["ci","s","","[ci]ble:🎯|mer[ci]|[ci]gale|[ci]l|ra[ci]ne|[ci]dre|fa[ci]le|[ci]gare|[ci]vil|a[ci]de|lu[ci]de|i[ci]"],
+  ["ci","s","","[ci]ble:🎯|mer[ci]|[ci]gale|[ci]l|ra[ci]ne|[ci]dre|fa[ci]le|[ci]gare|[ci]vil|a[ci]de|lu[ci]de|i[ci]|[ci]me|do[ci]le|pla[ci]de|Lu[ci]e|[ci]el|[ci]re"],
   ["ç","s","","[ç]a|re[ç]u|fa[ç]ade|aper[ç]u|per[ç]u"],
-  ["ge","Z","","pla[ge]:🏖️|nua[ge]:☁️|lu[ge]:🛷|pa[ge]|ca[ge]|[ge]l|ima[ge]|baga[ge]|ora[ge]:⛈️|froma[ge]:🧀|sa[ge]|â[ge]|ra[ge]|gara[ge]"],
-  ["gi","Z","","[gi]rafe:🦒|ma[gi]e:🪄|a[gi]le|fra[gi]le|[gi]fle|ri[gi]de|vi[gi]le|a[gi]r|[gî]te"]]}
+  ["ge","Z","","pla[ge]:🏖️|nua[ge]:☁️|lu[ge]:🛷|pa[ge]|ca[ge]|[ge]l|ima[ge]|baga[ge]|ora[ge]:⛈️|froma[ge]:🧀|sa[ge]|â[ge]|ra[ge]|gara[ge]|ju[ge]|ma[ge]|na[ge]|lo[ge]|to[ge]|pluma[ge]|visa[ge]|pota[ge]|ga[ge]|sta[ge]|[ge]ste|ti[ge]|mira[ge]|mar[ge]|lar[ge]|for[ge]|gor[ge]|or[ge]|pur[ge]"],
+  ["gi","Z","","[gi]rafe:🦒|ma[gi]e:🪄|a[gi]le|fra[gi]le|[gi]fle|ri[gi]de|vi[gi]le|a[gi]r|[gî]te|[gi]got|ru[gi]r|mu[gi]r|sur[gi]r|di[gi]tal|vi[gi]e|lo[gi]s"]]}
 ];
 /* « éventail » : on garde le son « ail » en évidence */
 const S=[];
@@ -391,18 +401,20 @@ if(hasClaude){
   claude.use("dictation").then(d=>{DICT=d;if(!d)return;
     d.onPartial(({text})=>{if(text)onSpeech([SESS+" "+text,text],false)});
     d.onFinal(({text})=>{SESS=(SESS+" "+text).trim();onSpeech([SESS,text],true)});
-    d.onState(({state,reason})=>{setListening(state!=="idle");if(state==="idle"&&reason==="unavailable"&&DLANG){DLANG=null;$("#heard").textContent="Réessaie : appuie encore sur le micro."}});
+    d.onState(({state,reason})=>{setListening(state!=="idle");
+      if(state==="listening"&&!lastHeard&&G.cur&&!G.lock)$("#heard").textContent="🎙️ Je t'écoute… Parle maintenant !";
+      if(state==="idle"&&/upstream_error|rate_limited/.test(reason||""))$("#heard").textContent="Le micro a eu un souci. Appuie encore une fois.";if(state==="idle"&&reason==="unavailable"&&DLANG){DLANG=null;$("#heard").textContent="Réessaie : appuie encore sur le micro."}});
   }).catch(()=>{});
 }
 function talk(on){$("#masc").classList.toggle("talk",on)}
 function webSpeak(txt){try{const sy=speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="fr-FR";u.rate=.85;
-  const v=FRV||sy.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;u.onend=()=>talk(false);talk(true);sy.speak(u)}catch(e){}}
+  const v=FRV||sy.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;const done=()=>{talk(false);setTimeout(()=>{MUTE=false;markCut()},500)};u.onend=done;u.onerror=done;MUTE=true;talk(true);sy.speak(u)}catch(e){MUTE=false}}
 let FRV=null;
 function loadV(){try{const vs=speechSynthesis.getVoices();FRV=vs.find(v=>/^fr[-_]FR/i.test(v.lang)&&/google|amélie|amelie|thomas|audrey|denise|henri/i.test(v.name))||vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}catch(e){}}
 loadV();try{speechSynthesis.addEventListener("voiceschanged",loadV)}catch(e){}
 async function speak(txt){
-  await stopMic();
   if(!FRV)loadV();
+  if(!FRV&&TTS)await stopMic();
   if(FRV){webSpeak(txt);return}
   if(TTS){talk(true);try{await TTS.speak(txt,{language:"fr",rate:.85})}catch(e){if(!e||e.code!=="viewer_stopped")webSpeak(txt)}talk(false);return}
   webSpeak(txt);
@@ -440,8 +452,8 @@ function wordOk(a,w){
   const T=keyOf(w.p,true),A=keyOf(a,/^(un|une)$/.test(w.p));
   if(A===T)return true;
   if(T.length>=3&&A.includes(T))return true;
-  if(T.length>=3&&1-lev(A,T)/Math.max(A.length,T.length)>=.7)return true;
-  if(T.length<3&&toks(a).some(x=>phonWord(x)===T))return true;
+  if(T.length>=3&&1-lev(A,T)/Math.max(A.length,T.length)>=.6)return true;
+  for(const x of toks(a)){const k=phonWord(x);if(k===T)return true;if(T.length>=3&&1-lev(k,T)/Math.max(k.length,T.length)>=.6)return true}
   return false;
 }
 function heardOk(alts,cur){
@@ -466,39 +478,65 @@ const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
 let listening=false,NR=null,micTimer=null,lastHeard="",micDead=false;
 function setListening(on){listening=on;$("#micBtn").classList.toggle("on",on);
   if(!on){clearTimeout(micTimer);if(G.cur&&!G.done&&!G.lock){$("#heard").innerHTML="";const h=$("#heard");
-    if(lastHeard){h.append("J'ai entendu « ");const b=document.createElement("b");b.textContent=lastHeard;h.append(b," ». Réessaie !")}
-    else h.textContent=G.cur.alone?"Appuie sur le micro et dis le son.":"Appuie sur le micro et lis le mot."}}}
-async function stopMic(){clearTimeout(micTimer);if(!listening)return;
+    if(lastHeard){h.append("Le micro a entendu « ");const b=document.createElement("b");b.textContent=lastHeard;h.append(b," ». Réessaie, ou appuie sur le bouton vert si tu l'as bien lu.");$("#bOk").classList.add("pulse")}
+    else h.textContent=idlePause?"Le micro s'est mis en pause. Appuie dessus pour le rallumer.":(G.cur.alone?"Appuie sur le micro et dis le son.":"Appuie sur le micro et lis le mot.")}}}
+let micWant=false,micUntil=0,MUTE=false,CUT={sid:-1,idx:0},NSID=0;
+/* le micro reste allumé ; il se met en pause après 90 s sans rien entendre */
+function bumpIdle(){micUntil=performance.now()+90000;clearTimeout(micTimer);micTimer=setTimeout(()=>{if(listening){idlePause=true;stopMic()}},90000)}
+let idlePause=false;
+/* oublie ce qui a déjà été dit : seul ce qui sera dit ensuite compte pour le mot suivant */
+function markCut(){lastHeard="";SESS="";if(NR&&NR.sid)CUT={sid:NR.sid,idx:NR.cnt||0}}
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const STANDALONE=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+function nativeStart(first){
+  try{const r=new SR();NR=r;r.lang="fr-FR";r.interimResults=true;r.maxAlternatives=5;r.continuous=IOS;
+    r.onaudiostart=()=>{if(micWant&&!lastHeard)$("#heard").textContent="🎙️ Je t'écoute… Parle maintenant !"};
+    r.onspeechstart=()=>{if(micWant&&!lastHeard)$("#heard").textContent="👂 J'entends ta voix…"};
+    r.sid=++NSID;r.cnt=0;
+    r.onresult=e=>{r.cnt=e.results.length;const from=CUT.sid===r.sid?CUT.idx:0;let all="";for(let i=from;i<e.results.length;i++)all+=" "+e.results[i][0].transcript;
+      for(let i=Math.max(e.resultIndex,from);i<e.results.length;i++){const res=e.results[i],alts=[all.trim()];for(let k=0;k<res.length;k++)alts.push(res[k].transcript);onSpeech(alts,res.isFinal)}};
+    r.onerror=e=>{
+      if(/not-allowed|service-not-allowed/.test(e.error)){micWant=false;if(!first)return;
+        noMic(IOS&&STANDALONE?"Sur iPhone, le micro ne marche pas quand l'appli est ouverte depuis l'écran d'accueil. Ouvre-la dans Safari.":"Le micro n'est pas autorisé. Autorise-le dans les réglages du navigateur, ou valide avec le bouton vert ✅.")}
+      else if(e.error==="audio-capture"){micWant=false;noMic("Aucun micro trouvé sur cet appareil. Valide avec le bouton vert ✅.")}
+      else if(e.error==="network"){micWant=false;$("#heard").textContent="Le micro a besoin d'Internet. Vérifie la connexion et réessaie."}
+    };
+    r.onend=()=>{   /* le téléphone coupe souvent l'écoute après un silence : on relance tant que le temps n'est pas écoulé */
+      if(NR!==r)return;
+      if(micWant&&!G.done&&performance.now()<micUntil){setTimeout(()=>{if(micWant&&NR===r&&!nativeStart())setListening(false)},120)}
+      else{micWant=false;setListening(false)}};
+    r.start();return true;
+  }catch(e){micWant=false;noMic("Le micro ne marche pas ici. Valide avec le bouton vert ✅.");return false}
+}
+async function stopMic(){clearTimeout(micTimer);micWant=false;if(!listening)return;
   try{if(DICT)await DICT.stop()}catch(e){}try{NR&&NR.abort()}catch(e){}setListening(false)}
 function noMic(msg){micDead=true;$("#micBtn").classList.add("off");$("#heard").textContent=msg}
 function startMic(){
   if(listening){stopMic();return}
   if(G.lock||G.done)return;
-  lastHeard="";
+  lastHeard="";idlePause=false;
   if(DICT){
-    SESS="";const p=DLANG?DICT.start({language:DLANG}):DICT.start();setListening(true);$("#heard").textContent="Je t'écoute… 👂";
+    SESS="";const p=DLANG?DICT.start({language:DLANG}):DICT.start();setListening(true);$("#heard").textContent="🎙️ Je t'écoute… Parle maintenant !";
     p.catch(e=>{setListening(false);const c=(e&&(e.code||e.message))||String(e);
       if(/unavailable/.test(c)&&DLANG){DLANG=DLANG==="fr-FR"?"fr":null;$("#heard").textContent="Appuie encore une fois sur le micro.";return}
       if(/stopped/.test(c))return;
       if(/not_granted/.test(c))noMic("Le micro n'est pas autorisé. Un adulte écoute et valide avec le bouton vert ✅.");
       else $("#heard").textContent="Le micro n'a pas démarré. Appuie encore une fois."});
   }else if(SR&&!inFrame){
-    try{const r=new SR();NR=r;r.lang="fr-FR";r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
-      r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i],alts=[];for(let k=0;k<res.length;k++)alts.push(res[k].transcript);onSpeech(alts,res.isFinal)}};
-      r.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error))noMic("Le micro est bloqué. Un adulte écoute et valide avec le bouton vert ✅." )};
-      r.onend=()=>setListening(false);
-      r.start();setListening(true);$("#heard").textContent="Je t'écoute… 👂";
-    }catch(e){noMic("Le micro ne marche pas ici. Un adulte écoute et valide avec le bouton vert ✅.")}
+    micWant=true;idlePause=false;
+    if(!nativeStart(true))return;
+    setListening(true);$("#heard").textContent="🎙️ Je t'écoute… Parle maintenant !";
   }else{
     $("#heard").textContent=hasClaude?"Le micro se prépare… Réessaie dans un instant. Sinon, un adulte valide avec le bouton vert ✅.":"Ce navigateur n'a pas de micro pour la lecture : utilise Chrome ou Edge. Sinon, un adulte valide avec le bouton vert ✅." ;
     return;
   }
-  clearTimeout(micTimer);micTimer=setTimeout(stopMic,9000);
+  bumpIdle();
 }
 function onSpeech(alts,final){
-  if(!G.cur||G.lock||G.done||!listening)return;
+  if(!G.cur||G.lock||G.done||!listening||MUTE)return;
+  bumpIdle();
   const t=(alts[alts.length-1]||alts[0]||"").trim();if(t)lastHeard=t;
-  if(heardOk(alts,G.cur)){stopMic();success()}
+  if(heardOk(alts,G.cur)){markCut();success()}
   else if(t){$("#heard").textContent="J'entends : « "+t+" »"}
 }
 $("#micBtn").onclick=startMic;
@@ -514,7 +552,7 @@ function startGame(mode,only){
   Object.assign(G,{mode,only,i:0,ok:0,skip:0,done:false,lock:false,marks:[],t0:0});
   if(mode==="learn"){G.items=shuffle(pool).slice(0,10).map(s=>{const ws=S[s].words.filter(w=>w.e);return{s,alone:true,learn:true,hw:pick(ws.length?ws:S[s].words)}});G.n=G.items.length}
   else if(mode==="alone"){let p=pool.filter(i=>S[i].alone);if(!p.length)p=S.map((s,i)=>i).filter(i=>S[i].alone);
-    G.items=shuffle(p).slice(0,8).map(s=>({s,alone:true}));G.n=G.items.length}
+    G.items=shuffle(p).slice(0,8).map(s=>{const ws=S[s].words.filter(w=>w.e);return{s,alone:true,hw:pick(ws.length?ws:S[s].words)}});G.n=G.items.length}
   else{G.items=wordsFrom(pool);G.n=mode==="course"?Math.min(5,G.items.length):Infinity;G.pool=pool}
   $("#gTitle").textContent=only!=null?"Le son « "+S[only].g+" »":TITLES[mode];
   show("#gpage",true);document.body.style.overflow="hidden";
@@ -532,7 +570,9 @@ function showItem(){
   if(G.i>=G.n)return endGame();
   if(G.mode!=="alone"&&G.i>=G.items.length)G.items=G.items.concat(wordsFrom(G.pool));
   const cur=G.items[G.i];G.cur=cur;G.lock=false;lastHeard="";
-  show("#micBtn",true);show("#bOk",true);show("#bNext",false);
+  show("#bNext",false);
+  show("#micBtn",true);show("#bOk",true);show("#bListen",true);$("#bOk").classList.remove("pulse");
+  show("#selfZone",false);
   const s=S[cur.s];
   const chip=$("#gChip");chip.textContent=s.g;chip.style.background=s.c;
   const W=$("#gWord");W.className="gword w"+(cur.alone?" alone":"");
@@ -543,6 +583,7 @@ function showItem(){
   show("#bHint",(!cur.alone&&!!cur.w.e)||cur.learn);
   $("#bHint").innerHTML=cur.learn?"<i>💡</i>Un indice":"<i>💡</i>L'image";
   $("#heard").textContent=cur.alone?"Appuie sur le micro et dis le son.":"Appuie sur le micro et lis le mot.";
+  if(listening){markCut();bumpIdle();$("#heard").textContent=cur.alone?"🎙️ Je t'écoute… Dis le son !":"🎙️ Je t'écoute… Lis le mot !"}
   if(micDead)$("#heard").textContent="Lis à voix haute. L'adulte valide avec le bouton vert ✅.";
   dots();
 }
@@ -564,9 +605,9 @@ function success(){
   $("#gWord").classList.add("ok");if(G.cur.learn)learnHint(true);else reveal();ding(true);burst();
   $("#heard").innerHTML=`<b style="font-size:24px;color:var(--ok)">${pick(PRAISE)}</b>`;
   G.i++;dots();
-  show("#micBtn",false);show("#bOk",false);const nx=$("#bNext");nx.textContent=G.i>=G.n?"Voir mon score ➜":"Suivant ➜";show("#bNext",true);nx.focus();
+  show("#micBtn",false);show("#bOk",false);show("#selfZone",false);const nx=$("#bNext");nx.textContent=G.i>=G.n?"Voir mon score ➜":"Suivant ➜";show("#bNext",true);nx.focus();
 }
-function skip(){if(G.lock||G.done)return;stopMic();G.skip++;G.marks[G.i]="sk";G.i++;showItem()}
+function skip(){if(G.lock||G.done)return;markCut();G.skip++;G.marks[G.i]="sk";G.i++;showItem()}
 function endGame(){
   G.done=true;stopMic();clearInterval(G.tick);G.cur=null;
   const el=$("#res");show("#gcard",false);show("#bEnd",false);dots();$("#dots").innerHTML="";
@@ -583,10 +624,17 @@ function endGame(){
 }
 $("#gBack").onclick=closeGame;
 $("#bSkip").onclick=skip;
-$("#bOk").onclick=()=>{stopMic();success()};
+$("#bOk").onclick=()=>{markCut();success()};
 $("#bHint").onclick=reveal;
 $("#bListen").onclick=()=>{const c=G.cur;if(!c)return;if(c.learn)speak((S[c.s].say?S[c.s].say+"… ":"")+"comme dans "+c.hw.p.replace(/-.*/,""));else if(c.alone)speak(soundLine(S[c.s]));else{reveal();speak(c.w.p.replace(/-/g," "))}};
 $("#bEnd").onclick=endGame;
+$("#bCheck").onclick=()=>{const c=G.cur;if(!c||!c.alone)return;const s=S[c.s];
+  speak((s.say?s.say+"… ":"")+"comme dans "+c.hw.p.replace(/-.*/,""));learnHint(true);
+  show("#bCheck",false);show("#self2",true);show("#bHint",false);$("#heard").textContent="Tu avais trouvé le bon son ?"};
+$("#bYes").onclick=()=>success();
+$("#bNo").onclick=()=>{const c=G.cur;if(!c||G.lock)return;
+  if(!c.again&&G.n<16){G.items.splice(G.i+1+Math.min(3,G.items.length-G.i-1),0,{...c,again:true});G.n++}   /* il reviendra un peu plus tard */
+  G.marks[G.i]="sk";G.i++;showItem()};
 $("#bNext").onclick=()=>{if(G.lock&&!G.done)showItem()};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-start]");if(b)startGame(b.dataset.start)});
 function show(sel,on){$(sel).classList.toggle("hide",!on)}
